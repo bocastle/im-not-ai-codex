@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import traceback
 from datetime import date
@@ -74,16 +73,23 @@ def _next_run_dir(workspace: Path) -> Path:
         n += 1
 
 
+def _workspace_root() -> Path:
+    return (Path.cwd() / "_workspace").resolve()
+
+
 def _resolve_run_dir(run_dir_arg: str | None, text_arg: str | None) -> Path:
+    workspace = _workspace_root()
     if run_dir_arg:
-        rd = Path(run_dir_arg)
-        if not rd.is_absolute():
-            rd = PROJECT_ROOT / rd
+        raw = Path(run_dir_arg)
+        rd = raw.resolve() if raw.is_absolute() else (Path.cwd() / raw).resolve()
+        try:
+            rd.relative_to(workspace)
+        except ValueError as exc:
+            raise SystemExit(f"--run-dir must resolve inside {workspace}; got {rd}") from exc
         rd.mkdir(parents=True, exist_ok=True)
         return rd
     if text_arg is None:
         raise SystemExit("Either --run-dir or --text is required")
-    workspace = PROJECT_ROOT / "_workspace"
     rd = _next_run_dir(workspace)
     rd.mkdir(parents=True, exist_ok=True)
     return rd

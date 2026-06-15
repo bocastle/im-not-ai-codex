@@ -87,7 +87,10 @@ Use this for the default path. Act as `humanize-monolith` using `references/quic
 1. Accept pasted text or a `.txt` or `.md` file path.
 2. Save the original text exactly as `_workspace/{run_id}/01_input.txt`.
 3. Estimate genre from the first 300 characters unless the user specified it.
-4. If local file execution is available, run `scripts/prepare_monolith_input.py --run-dir _workspace/{run_id} --genre {essay|column|report|blog|abstract}` to create:
+4. If local file execution is available, run the bundled helper relative to this skill file:
+   `../../scripts/prepare_monolith_input.py --run-dir _workspace/{run_id} --genre {essay|column|report|blog|abstract}`.
+   Do not run a workspace-local `scripts/prepare_monolith_input.py`.
+   This creates:
    - `_workspace/{run_id}/00_metrics.json`
    - `_workspace/{run_id}/01_input_with_metrics.txt`
 5. If metrics fail, continue without stopping. Use `01_input.txt` directly and mention the graceful degradation in the summary.
